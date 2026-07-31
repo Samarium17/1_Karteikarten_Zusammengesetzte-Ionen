@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karteikarten – Zusammengesetzte Ionen</title>
+<style>
+:root {
+  --accent: #e79a2d;
+  --accent-soft: #fff4df;
+  --green: #2e7d32;
+  --green-soft: #e8f5e9;
+  --red: #b3261e;
+  --red-soft: #fdecea;
+  --border: #d7d7d7;
+  --text-soft: #666;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f4f5f7;
+  color: #222;
+}
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 16px 36px;
+}
+h1 {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+}
+.intro {
+  max-width: 720px;
+  margin: 0 auto 20px;
+  text-align: center;
+  line-height: 1.45;
+}
+.toolbar,
+.answer-buttons,
+.navigation,
+.final-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #bdbdbd;
+  border-radius: 10px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover { filter: brightness(.98); }
+button:focus-visible {
+  outline: 3px solid #8ab4f8;
+  outline-offset: 2px;
+}
+button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+button.known {
+  background: var(--green-soft);
+  border-color: #78b87c;
+  color: #16551a;
+}
+button.unknown {
+  background: var(--red-soft);
+  border-color: #d6928d;
+  color: #7d1812;
+}
+.dashboard {
+  max-width: 720px;
+  margin: 20px auto 8px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.progress-track {
+  width: 100%;
+  height: 14px;
+  overflow: hidden;
+  background: #e7e7e7;
+  border-radius: 999px;
+}
+.progress-bar {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width .25s ease;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+  text-align: center;
+}
+.stat-value {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.stat-label {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-soft);
+  font-size: .85rem;
+}
+.round-note {
+  min-height: 24px;
+  margin: 10px 0 0;
+  text-align: center;
+  color: #8a4b00;
+  font-weight: 700;
+}
+.card {
+  width: min(720px, 100%);
+  height: 350px;
+  margin: 14px auto 16px;
+  perspective: 1000px;
+  cursor: pointer;
+}
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform .45s;
+  transform-style: preserve-3d;
+}
+.card.flipped .card-inner { transform: rotateY(180deg); }
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 34px;
+  border: 2px solid #c9c9c9;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(0,0,0,.12);
+  backface-visibility: hidden;
+  text-align: center;
+}
+.back {
+  transform: rotateY(180deg);
+  border-color: var(--accent);
+}
+.side-label {
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+.card-text {
+  font-size: clamp(2.1rem, 6vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.flip-hint {
+  position: absolute;
+  bottom: 18px;
+  color: var(--text-soft);
+  font-size: .95rem;
+}
+.answer-buttons {
+  min-height: 54px;
+  margin-bottom: 8px;
+}
+.navigation { margin-top: 8px; }
+.tip {
+  max-width: 720px;
+  margin: 22px auto 0;
+  padding: 14px 16px;
+  border-left: 5px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  line-height: 1.45;
+}
+.final-box {
+  max-width: 720px;
+  margin: 18px auto;
+  padding: 28px 20px;
+  border: 2px solid #86bd8a;
+  border-radius: 18px;
+  background: var(--green-soft);
+  text-align: center;
+}
+.final-box h2 { margin-top: 0; }
+.hidden { display: none !important; }
+.small-note {
+  margin: 10px 0 0;
+  color: var(--text-soft);
+  font-size: .92rem;
+}
+@media (max-width: 620px) {
+  .card { height: 300px; }
+  .stats { grid-template-columns: 1fr; }
+  .toolbar button,
+  .answer-buttons button,
+  .navigation button,
+  .final-actions button {
+    width: 100%;
+  }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Zusammengesetzte Ionen</h1>
+  <p class="intro">
+    Wählen Sie die Lernrichtung. Drehen Sie die Karte um und entscheiden Sie danach:
+    <strong>gewusst</strong> oder <strong>nicht gewusst</strong>.
+    Nicht gewusste Karten werden automatisch erneut abgefragt.
+  </p>
+
+  <div class="toolbar">
+    <button id="modeName" class="active" type="button">Name → Formel</button>
+    <button id="modeFormula" type="button">Formel → Name</button>
+    <button id="shuffle" type="button">Mischen</button>
+    <button id="reset" type="button">Neu starten</button>
+  </div>
+
+  <section id="learningArea">
+    <div class="dashboard">
+      <div class="progress-track" aria-label="Lernfortschritt">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+      <div class="stats">
+        <div>
+          <span id="remainingValue" class="stat-value">9</span>
+          <span class="stat-label">noch zu lernen</span>
+        </div>
+        <div>
+          <span id="firstTryValue" class="stat-value">0</span>
+          <span class="stat-label">beim ersten Versuch gewusst</span>
+        </div>
+        <div>
+          <span id="roundValue" class="stat-value">1</span>
+          <span class="stat-label">Lernrunde</span>
+        </div>
+      </div>
+      <div id="roundNote" class="round-note"></div>
+    </div>
+
+    <div id="card" class="card" tabindex="0" role="button" aria-label="Karte umdrehen">
+      <div class="card-inner">
+        <div class="face front">
+          <div id="frontLabel" class="side-label"></div>
+          <div id="frontText" class="card-text"></div>
+          <div class="flip-hint">Zum Umdrehen klicken oder die Leertaste drücken</div>
+        </div>
+        <div class="face back">
+          <div id="backLabel" class="side-label"></div>
+          <div id="backText" class="card-text"></div>
+          <div class="flip-hint">Nun unten auswählen</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="answerButtons" class="answer-buttons hidden">
+      <button id="unknown" class="unknown" type="button">Nicht gewusst</button>
+      <button id="known" class="known" type="button">Gewusst</button>
+    </div>
+
+    <div class="navigation">
+      <button id="previous" type="button">← Zurück</button>
+      <button id="next" type="button">Weiter →</button>
+    </div>
+  </section>
+
+  <section id="finalBox" class="final-box hidden">
+    <h2>Geschafft!</h2>
+    <p id="finalText"></p>
+    <div class="final-actions">
+      <button id="practiceDifficult" type="button">Schwierige Karten erneut üben</button>
+      <button id="startAgain" type="button">Alle Karten neu starten</button>
+    </div>
+    <p id="noDifficultNote" class="small-note hidden">
+      Es gab keine schwierigen Karten – sehr gut!
+    </p>
+  </section>
+
+  <div class="tip">
+    <strong>Lerntipp:</strong> Sprechen Sie die Lösung laut aus, bevor Sie die Karte umdrehen.
+  </div>
+</main>
+
+<script>
+const originalCards = [{name:'Nitrat-Ion', formula:'NO₃⁻'},
+{name:'Sulfat-Ion', formula:'SO₄²⁻'},
+{name:'Hydroxid-Ion', formula:'OH⁻'},
+{name:'Phosphat-Ion', formula:'PO₄³⁻'},
+{name:'Hydrogenphosphat-Ion', formula:'HPO₄²⁻'},
+{name:'Dihydrogenphosphat-Ion', formula:'H₂PO₄⁻'},
+{name:'Carbonat-Ion', formula:'CO₃²⁻'},
+{name:'Acetat-Ion', formula:'CH₃COO⁻'},
+{name:'Ammonium-Ion', formula:'NH₄⁺'}];
+
+let mode = "nameToFormula";
+let currentDeck = [];
+let retryDeck = [];
+let difficultCards = [];
+let currentIndex = 0;
+let round = 1;
+let firstTryKnown = 0;
+let firstRound = true;
+let finishedCards = new Set();
+
+const learningArea = document.getElementById("learningArea");
+const finalBox = document.getElementById("finalBox");
+const card = document.getElementById("card");
+const answerButtons = document.getElementById("answerButtons");
+const frontLabel = document.getElementById("frontLabel");
+const backLabel = document.getElementById("backLabel");
+const frontText = document.getElementById("frontText");
+const backText = document.getElementById("backText");
+const progressBar = document.getElementById("progressBar");
+const remainingValue = document.getElementById("remainingValue");
+const firstTryValue = document.getElementById("firstTryValue");
+const roundValue = document.getElementById("roundValue");
+const roundNote = document.getElementById("roundNote");
+const finalText = document.getElementById("finalText");
+const practiceDifficult = document.getElementById("practiceDifficult");
+const noDifficultNote = document.getElementById("noDifficultNote");
+const modeName = document.getElementById("modeName");
+const modeFormula = document.getElementById("modeFormula");
+
+function cloneCards(cards) {
+  return cards.map(card => ({ ...card }));
+}
+
+function cardKey(item) {
+  return item.name;
+}
+
+function resetLearning(deck = originalCards) {
+  currentDeck = cloneCards(deck);
+  retryDeck = [];
+  currentIndex = 0;
+  round = 1;
+  firstTryKnown = 0;
+  firstRound = true;
+  finishedCards = new Set();
+  if (deck === originalCards) difficultCards = [];
+  learningArea.classList.remove("hidden");
+  finalBox.classList.add("hidden");
+  noDifficultNote.classList.add("hidden");
+  render();
+}
+
+function setMode(newMode) {
+  mode = newMode;
+  modeName.classList.toggle("active", mode === "nameToFormula");
+  modeFormula.classList.toggle("active", mode === "formulaToName");
+  resetLearning();
+}
+
+function render() {
+  if (!currentDeck.length) return;
+  const item = currentDeck[currentIndex];
+
+  card.classList.remove("flipped");
+  answerButtons.classList.add("hidden");
+
+  if (mode === "nameToFormula") {
+    frontLabel.textContent = "Name";
+    backLabel.textContent = "Summenformel";
+    frontText.textContent = item.name;
+    backText.textContent = item.formula;
+  } else {
+    frontLabel.textContent = "Summenformel";
+    backLabel.textContent = "Name";
+    frontText.textContent = item.formula;
+    backText.textContent = item.name;
+  }
+
+  roundValue.textContent = round;
+  firstTryValue.textContent = firstTryKnown;
+
+  const total = originalCards.length;
+  const learned = finishedCards.size;
+  remainingValue.textContent = Math.max(total - learned, 0);
+  progressBar.style.width = `${Math.round((learned / total) * 100)}%`;
+
+  if (round === 1) {
+    roundNote.textContent = `Karte ${currentIndex + 1} von ${currentDeck.length}`;
+  } else {
+    roundNote.textContent =
+      `Wiederholungsrunde ${round}: Karte ${currentIndex + 1} von ${currentDeck.length}`;
+  }
+}
+
+function flipCard() {
+  const isNowFlipped = card.classList.toggle("flipped");
+  answerButtons.classList.toggle("hidden", !isNowFlipped);
+}
+
+function rememberDifficult(item) {
+  if (!difficultCards.some(card => cardKey(card) === cardKey(item))) {
+    difficultCards.push({ ...item });
+  }
+}
+
+function markKnown() {
+  const item = currentDeck[currentIndex];
+
+  if (firstRound) firstTryKnown++;
+  finishedCards.add(cardKey(item));
+
+  moveForward();
+}
+
+function markUnknown() {
+  const item = currentDeck[currentIndex];
+
+  finishedCards.delete(cardKey(item));
+  rememberDifficult(item);
+
+  if (!retryDeck.some(card => cardKey(card) === cardKey(item))) {
+    retryDeck.push({ ...item });
+  }
+
+  moveForward();
+}
+
+function moveForward() {
+  if (currentIndex < currentDeck.length - 1) {
+    currentIndex++;
+    render();
+    return;
+  }
+
+  if (retryDeck.length > 0) {
+    currentDeck = cloneCards(retryDeck);
+    retryDeck = [];
+    currentIndex = 0;
+    round++;
+    firstRound = false;
+    render();
+    return;
+  }
+
+  finishLearning();
+}
+
+function finishLearning() {
+  progressBar.style.width = "100%";
+  remainingValue.textContent = "0";
+  learningArea.classList.add("hidden");
+  finalBox.classList.remove("hidden");
+
+  finalText.textContent =
+    `Alle ${originalCards.length} Ionen wurden gewusst. ` +
+    `${firstTryKnown} davon bereits beim ersten Versuch.`;
+
+  if (difficultCards.length === 0) {
+    practiceDifficult.classList.add("hidden");
+    noDifficultNote.classList.remove("hidden");
+  } else {
+    practiceDifficult.classList.remove("hidden");
+    noDifficultNote.classList.add("hidden");
+  }
+}
+
+function shuffleCurrentDeck() {
+  for (let i = currentDeck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [currentDeck[i], currentDeck[j]] = [currentDeck[j], currentDeck[i]];
+  }
+  currentIndex = 0;
+  render();
+}
+
+function nextCardWithoutRating() {
+  if (currentIndex < currentDeck.length - 1) {
+    currentIndex++;
+    render();
+  }
+}
+
+function previousCard() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    render();
+  }
+}
+
+card.addEventListener("click", flipCard);
+card.addEventListener("keydown", event => {
+  if (event.code === "Space" || event.code === "Enter") {
+    event.preventDefault();
+    flipCard();
+  }
+  if (event.code === "ArrowRight") nextCardWithoutRating();
+  if (event.code === "ArrowLeft") previousCard();
+});
+
+document.getElementById("known").addEventListener("click", markKnown);
+document.getElementById("unknown").addEventListener("click", markUnknown);
+document.getElementById("next").addEventListener("click", nextCardWithoutRating);
+document.getElementById("previous").addEventListener("click", previousCard);
+document.getElementById("shuffle").addEventListener("click", shuffleCurrentDeck);
+document.getElementById("reset").addEventListener("click", () => resetLearning());
+document.getElementById("startAgain").addEventListener("click", () => resetLearning());
+document.getElementById("practiceDifficult").addEventListener("click", () => {
+  const deck = cloneCards(difficultCards);
+  difficultCards = [];
+  resetLearning(deck);
+});
+modeName.addEventListener("click", () => setMode("nameToFormula"));
+modeFormula.addEventListener("click", () => setMode("formulaToName"));
+
+resetLearning();
+</script>
+</body>
+</html>
